@@ -1,0 +1,79 @@
+{
+  "fileNames": {
+    "request": "DEMO_01_ballastRequest.json",
+    "resultBallast": "DEMO_01_ballastResultBallast.json",
+    "resultZones": "DEMO_01_ballastResultZones.json",
+    "pdf": "DEMO_01_Roof A_Report.pdf"
+  },
+  "request": {
+    "metaData": { "project": { "name": "DEMO_01" } },
+    "roofs": [
+      {
+        "identifier": 0,
+        "name": "Roof A",
+        "country": "BELGIUM",
+        "altitude": 23,
+        "height": 8000,
+        "parapetHeight": 1300,
+        "material": "BITUMEN_INSULATED",
+        "terrainCategory": "EU_CATEGORY_2",
+        "ballastElement": "CONCRETE_SLAB_4KG",
+        "solarPanel": { "name": "Demo Panel 400", "length": 1700, "width": 1100, "thickness": 30, "weight": 20000, "peakPower": 400 },
+        "fields": [
+          { "identifier": 0, "orientation": "LANDSCAPE", "panelConfiguration": "DUAL", "panels": [[1, 1, 1, 1], [1, 1, 1, 1]] },
+          { "identifier": 1, "orientation": "LANDSCAPE", "panelConfiguration": "DUAL", "panels": [[1, 1], [1, 0]] }
+        ]
+      }
+    ]
+  },
+  "resultBallast": {
+    "projectId": 1,
+    "roofs": [
+      {
+        "identifier": 100,
+        "clientReference": 0,
+        "ballast": [
+          {
+            "identifier": 0,
+            "ballast": [[null, 40, null, 40], [null, 20, null, 20]],
+            "ballastDistribution": [
+              [null, { "U1_W": { "ballastWeight": 40000, "numberOfElements": 10 } }, null, { "U1_W": { "ballastWeight": 40000, "numberOfElements": 10 } }],
+              [null, { "U1_W": { "ballastWeight": 20000, "numberOfElements": 5 } }, null, { "U1_W": { "ballastWeight": 20000, "numberOfElements": 5 } }]
+            ]
+          },
+          {
+            "identifier": 1,
+            "ballast": [[null, 40], [null, null]],
+            "ballastDistribution": [[null, { "U1_W": { "ballastWeight": 40000, "numberOfElements": 10 } }], [null, null]]
+          }
+        ],
+        "items": [
+          { "code": "1009113", "name": "Wave Stabilizer 3030", "count": 6, "optional": false },
+          { "code": "1009137", "name": "Wave Module unlock tool", "count": 1, "optional": true }
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "resultZones": [
+    {
+      "roofId": 0,
+      "clientReference": 0,
+      "edgeZoneLines": [[
+        { "start": { "x": 0, "y": 0 }, "end": { "x": 10, "y": 0 } },
+        { "start": { "x": 10, "y": 0 }, "end": { "x": 10, "y": 10 } },
+        { "start": { "x": 10, "y": 10 }, "end": { "x": 0, "y": 0 } }
+      ]],
+      "noGoAreaLines": [[
+        { "start": { "x": 0, "y": 0 }, "end": { "x": 10, "y": 0 } },
+        { "start": { "x": 10, "y": 0 }, "end": { "x": 10, "y": 10 } },
+        { "start": { "x": 10, "y": 10 }, "end": { "x": 0, "y": 0 } }
+      ]],
+      "innerEdgeZoneLines": [[
+        { "start": { "x": 0, "y": 0 }, "end": { "x": 10, "y": 0 } },
+        { "start": { "x": 10, "y": 0 }, "end": { "x": 10, "y": 10 } },
+        { "start": { "x": 10, "y": 10 }, "end": { "x": 0, "y": 0 } }
+      ]]
+    }
+  ]
+}

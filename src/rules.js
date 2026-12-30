@@ -17,6 +17,22 @@ export const RULES_CONFIG = {
     BOM_REQ: "FAIL",
     BOM_OPT: "WARN",
     ZONES_POLY: "WARN",
-    WARNINGS_JSON: "WARN"
+    WARNINGS_JSON: "WARN",
+    // Supporting rules for incomplete input.
+    JSON_INVALID: "WARN",
+    PDF_INCOMPLETE: "WARN"
+  },
+  // Alternative spellings used by the PDF report for enum values in the request.
+  aliases: {
+    country: {
+      UK: "UNITED KINGDOM",
+      GB: "UNITED KINGDOM",
+      GREAT_BRITAIN: "UNITED KINGDOM",
+      US: "UNITED STATES",
+      USA: "UNITED STATES",
+      THE_NETHERLANDS: "NETHERLANDS",
+      CZECHIA: "CZECH REPUBLIC"
+    },
+    material: {}
   }
 };

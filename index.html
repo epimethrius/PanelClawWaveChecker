@@ -4,87 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PanelClaw Wave Checker</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
-    .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 12px; }
-    .PASS { background: #dafbe1; color: #116329; }
-    .WARN { background: #fff8c5; color: #7d4e00; }
-    .FAIL { background: #ffebe9; color: #a40e26; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { border: 1px solid #d0d7de; padding: 8px; text-align: left; font-size: 14px; }
-  </style>
+  <link rel="stylesheet" href="./src/styles.css" />
 </head>
 <body>
   <h1>PanelClaw Wave Checker</h1>
   <p>Перевірка узгодженості <code>request</code>, <code>resultBallast</code>, <code>resultZones</code> та <code>Report.pdf</code> у браузері.</p>
 
-  <div class="grid">
-    <label class="card">Request JSON<br><input id="reqFile" type="file" accept=".json" /></label>
-    <label class="card">Result Ballast JSON<br><input id="resFile" type="file" accept=".json" /></label>
-    <label class="card">Result Zones JSON<br><input id="zonesFile" type="file" accept=".json" /></label>
-    <label class="card">Report PDF<br><input id="pdfFile" type="file" accept=".pdf" /></label>
+  <input id="fileInput" type="file" accept=".json,.pdf" multiple hidden />
+  <button id="dropZone" class="dropzone" type="button">
+    <svg class="dropzone-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+    </svg>
+    <span class="dropzone-title" id="dropTitle">Перетягніть файли сюди або натисніть, щоб вибрати</span>
+    <span class="dropzone-hint">Можна додати всі JSON і PDF разом. Застосунок сам визначить, який файл куди належить.</span>
+  </button>
+
+  <div id="mapping" class="grid" aria-live="polite"></div>
+  <div id="skipped" class="notice" role="status" hidden></div>
+
+  <div class="actions">
+    <button id="runBtn" class="btn btn-primary" type="button" disabled>Запустити перевірку</button>
+    <button id="clearBtn" class="btn" type="button" hidden>Очистити</button>
   </div>
-  <button id="runBtn" type="button">Запустити перевірку</button>
+
+  <section id="progress" class="card progress" hidden>
+    <div class="progress-head">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="progressText" class="progress-text"></span>
+      <span id="progressAnnounce" class="sr-only" role="status" aria-live="polite"></span>
+      <span id="progressPercent" class="progress-percent">0%</span>
+    </div>
+    <div id="progressBar" class="bar" role="progressbar" aria-label="Перебіг перевірки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="progressFill" class="bar-fill"></div>
+    </div>
+    <ol id="progressSteps" class="steps"></ol>
+    <div id="progressElapsed" class="muted">Минуло: 0 с</div>
+  </section>
+
+  <div id="error" class="error" role="alert" hidden></div>
 
   <div id="output"></div>
 
-  <script type="module">
-    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs";
-    import { parseJsonBundle } from "./src/parsers/jsonBundle.js";
-    import { extractPdfSummary } from "./src/parsers/pdfReport.js";
-    import { reconcileBundle } from "./src/engine/reconcile.js";
-
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs";
-
-    const readJson = async (input) => (input.files[0] ? JSON.parse(await input.files[0].text()) : null);
-
-    document.getElementById("runBtn").addEventListener("click", async () => {
-      const reqInput = document.getElementById("reqFile");
-      const resInput = document.getElementById("resFile");
-      const zonesInput = document.getElementById("zonesFile");
-      const pdfInput = document.getElementById("pdfFile");
-
-      const bundle = parseJsonBundle({
-        request: await readJson(reqInput),
-        resultBallast: await readJson(resInput),
-        resultZones: await readJson(zonesInput),
-        fileNames: {
-          request: reqInput.files[0]?.name ?? "",
-          resultBallast: resInput.files[0]?.name ?? "",
-          resultZones: zonesInput.files[0]?.name ?? "",
-          pdf: pdfInput.files[0]?.name ?? ""
-        }
-      });
-
-      const pdfSummary = pdfInput.files[0] ? await extractPdfSummary(pdfInput.files[0], pdfjsLib) : null;
-      const report = reconcileBundle(bundle, pdfSummary);
-
-      const rows = report.findings
-        .map(
-          (f) => `<tr>
-            <td><span class="badge ${f.status}">${f.status}</span></td>
-            <td><code>${f.code}</code></td>
-            <td>${f.message}</td>
-            <td>${f.expected ?? "—"}</td>
-            <td>${f.actual ?? "—"}</td>
-            <td>${f.source}</td>
-          </tr>`
-        )
-        .join("");
-
-      document.getElementById("output").innerHTML = `
-        <h2>Вердикт: <span class="badge ${report.verdict}">${report.verdict}</span></h2>
-        <p>Модулів у запиті: <b>${report.summary.reqPanelCount}</b> | Плит баласту (JSON): <b>${report.summary.resBallastUnits}</b> | Плит баласту (PDF): <b>${report.summary.pdfBallastUnits ?? "—"}</b></p>
-        <p><small>Графічні сторінки (не перевірялись поклітинно): ${report.summary.visualSkippedPages.join(", ") || "немає"}</small></p>
-        <table>
-          <thead><tr><th>Рівень</th><th>Код</th><th>Опис</th><th>Очікувалось</th><th>Фактично</th><th>Джерело</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="6">Розбіжностей не виявлено.</td></tr>'}</tbody>
-        </table>
-      `;
-    });
-  </script>
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>
